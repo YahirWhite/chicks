@@ -1,0 +1,320 @@
+<!DOCTYPE html><html lang="es" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2. Inventario y Valorización — Chiks Beauty Supply</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="d71038e2e12accfb===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#0D0D0D',
+        'on-background': '#FFFFFF',
+        'surface': '#161616',
+        'on-surface': '#FFFFFF',
+        'surface-elevated': '#1E1E1E',
+        'on-surface-elevated': '#FFFFFF',
+        'on-surface-muted': '#A3A3A3',
+        'border-subtle': '#262626',
+        'primary': '#D4AF37',
+        'on-primary': '#0D0D0D',
+        'primary-hover': '#B89426',
+        'primary-tint': '#241A00',
+        'success': '#4AE176',
+        'danger': '#FF5451',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '14px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '150ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Display:wght@500;600;700&amp;family=Red+Hat+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body class="bg-background text-on-background font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div id="root" class="min-h-screen"></div>
+
+  <script type="text/babel">
+    const { useState, useMemo } = React;
+
+    const INITIAL_PRODUCTS = [
+      { id: 'p1', sku: 'CHK-0014', name: 'Labial Matte Velvet Ruby', brand: 'Mombray', stock: 18, costUsd: 7.20, baseCurrency: 'USD', priceUsd: 14.00 },
+      { id: 'p2', sku: 'CHK-0082', name: 'Base Líquida Fit Me #220', brand: 'Tiffany', stock: 2, costUsd: 10.50, baseCurrency: 'USD', priceUsd: 18.50 },
+      { id: 'p3', sku: 'CHK-0105', name: 'Polvo Compacto Translúcido', brand: 'Maxglow', stock: 14, costUsd: 8.80, baseCurrency: 'USD', priceUsd: 16.00 },
+      { id: 'p4', sku: 'CHK-0119', name: 'Máscara Lash Sensational', brand: 'Mombray', stock: 9, costUsd: 6.40, baseCurrency: 'USD', priceUsd: 12.50 },
+      { id: 'p5', sku: 'CHK-0142', name: 'Sérum Niacinamida 10% + Zinc', brand: 'Maxglow', stock: 1, costUsd: 8.10, baseCurrency: 'USD', priceUsd: 15.80 },
+      { id: 'p6', sku: 'CHK-0168', name: 'Paleta Sombras Nude Gold 12T', brand: 'Tiffany', stock: 7, costUsd: 12.00, baseCurrency: 'USD', priceUsd: 24.00 },
+      { id: 'p7', sku: 'CHK-0193', name: 'Delineador Líquido Waterproof', brand: 'Mombray', stock: 22, costUsd: 4.50, baseCurrency: 'USD', priceUsd: 9.50 },
+      { id: 'p8', sku: 'CHK-0210', name: 'Primer Hidratante Silk Touch', brand: 'Tiffany', stock: 11, costUsd: 9.20, baseCurrency: 'USD', priceUsd: 17.50 },
+      { id: 'p9', sku: 'CHK-0234', name: 'Brillo Labial Gloss Cristal', brand: 'Maxglow', stock: 2, costUsd: 5.90, baseCurrency: 'USD', priceUsd: 11.80 },
+      { id: 'p10', sku: 'CHK-0251', name: 'Agua Micelar Bifásica 400ml', brand: 'Tiffany', stock: 16, costUsd: 6.00, baseCurrency: 'USD', priceUsd: 11.50 },
+    ];
+
+    const formatBs = (val) => 'Bs. ' + Number(val || 0).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const formatUsd = (val) => '$ ' + Number(val || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    function ChiksLogo() {
+      return (
+        <svg viewBox="0 0 260 110" className="w-52 h-auto mx-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M130 6 C131.5 22, 134 24.5, 148 26 C134 27.5, 131.5 30, 130 46 C128.5 30, 126 27.5, 112 26 C126 24.5, 128.5 22, 130 6 Z" fill="#D4AF37"/>
+          <text x="130" y="76" textAnchor="middle" fill="#D4AF37" fontFamily="Georgia, 'Times New Roman', serif" fontSize="34" fontWeight="400" letterSpacing="8">CHIKS</text>
+          <text x="130" y="96" textAnchor="middle" fill="#A3A3A3" fontFamily="system-ui, -apple-system, sans-serif" fontSize="8.5" fontWeight="500" letterSpacing="3.2">BEAUTY SUPPLY  LA CANDELARIA</text>
+        </svg>
+      );
+    }
+
+    function Sidebar() {
+      const items = [
+        { label: 'POS · Facturación', active: false },
+        { label: 'Inventario', active: true },
+        { label: 'Creador de Combos', active: false },
+        { label: 'Panel Analítico', active: false },
+      ];
+      return (
+        <aside className="w-64 shrink-0 min-h-screen bg-surface border-r border-border-subtle flex flex-col justify-between">
+          <div>
+            <div className="px-4 py-5 border-b border-border-subtle">
+              <ChiksLogo />
+            </div>
+            <nav className="p-3 flex flex-col gap-1">
+              {items.map((item) => (
+                <button
+                  key={item.label}
+                  type="button"
+                  className={`flex w-full items-center rounded px-3.5 py-2.5 text-left text-label-lg transition-colors duration-state-change ${
+                    item.active
+                      ? 'bg-primary-tint border border-primary text-primary'
+                      : 'border border-transparent text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </nav>
+          </div>
+          <div className="p-3 border-t border-border-subtle">
+            <div className="px-3 py-2 rounded bg-background border border-border-subtle">
+              <div className="text-label-sm text-on-surface-muted">Razón Social</div>
+              <div className="text-body-sm text-on-surface mt-0.5">Grupo Chiks 2026, C.A.</div>
+            </div>
+          </div>
+        </aside>
+      );
+    }
+
+    function InventarioScreen() {
+      const [tasaBcv, setTasaBcv] = useState(46.80);
+      const [tasaParalela, setTasaParalela] = useState(54.20);
+      const [filter, setFilter] = useState('');
+      const [brandFilter, setBrandFilter] = useState('Todas');
+      const [products] = useState(INITIAL_PRODUCTS);
+
+      const brands = ['Todas', 'Mombray', 'Tiffany', 'Maxglow'];
+
+      const filtered = useMemo(() => {
+        const q = filter.trim().toLowerCase();
+        return products.filter((p) => {
+          const matchBrand = brandFilter === 'Todas' || p.brand === brandFilter;
+          const matchQuery = !q || p.sku.toLowerCase().includes(q) || p.name.toLowerCase().includes(q);
+          return matchBrand && matchQuery;
+        });
+      }, [products, filter, brandFilter]);
+
+      return (
+        <div className="min-h-screen bg-background text-on-background flex">
+          <Sidebar />
+          <div className="flex-1 flex flex-col min-w-0 min-h-screen">
+            <header className="h-16 shrink-0 bg-surface border-b border-border-subtle px-6 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-4">
+                <label className="flex items-center gap-2">
+                  <span className="text-label-sm uppercase tracking-wider text-on-surface-muted">Tasa BCV</span>
+                  <input
+                    type="number"
+                    step="0.01"
+                    value={tasaBcv}
+                    onChange={(e) => setTasaBcv(Math.max(1, parseFloat(e.target.value) || 0))}
+                    className="w-24 rounded border border-border-subtle bg-background px-2.5 py-1.5 font-mono text-body-sm text-on-surface tabular-nums focus:border-primary focus:outline-none"
+                  />
+                </label>
+                <label className="flex items-center gap-2">
+                  <span className="text-label-sm uppercase tracking-wider text-on-surface-muted">Tasa Paralela</span>
+                  <input
+                    type="number"
+                    step="0.01"
+                    value={tasaParalela}
+                    onChange={(e) => setTasaParalela(Math.max(1, parseFloat(e.target.value) || 0))}
+                    className="w-24 rounded border border-border-subtle bg-background px-2.5 py-1.5 font-mono text-body-sm text-on-surface tabular-nums focus:border-primary focus:outline-none"
+                  />
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setTasaBcv(46.85)}
+                  className="rounded border border-border-subtle bg-background px-3 py-1.5 text-label-sm text-on-surface hover:bg-surface-elevated"
+                >
+                  Sync BCV
+                </button>
+              </div>
+              <div className="inline-flex items-center gap-2 rounded border border-border-subtle bg-background px-3 py-1.5 text-body-sm">
+                <span className="h-2 w-2 rounded-full bg-success" aria-hidden="true"></span>
+                <span className="font-medium text-on-surface">Yahir</span>
+                <span className="text-on-surface-muted">|</span>
+                <span className="font-mono text-label-sm text-primary">ADMIN</span>
+              </div>
+            </header>
+
+            <main className="flex-1 p-6 flex flex-col gap-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <h1 className="font-headline text-headline-lg text-on-surface">Inventario y Valorización</h1>
+                  <p className="text-body-sm text-on-surface-muted tabular-nums">
+                    {filtered.length} SKUs activos · Costo Base BCV calculado a {tasaBcv.toFixed(2)} Bs/$
+                  </p>
+                </div>
+                <div className="flex items-center gap-3">
+                  <button
+                    type="button"
+                    className="rounded border border-border-subtle bg-surface px-4 py-2.5 text-label-lg text-on-surface hover:bg-surface-elevated transition-colors duration-state-change"
+                  >
+                    Importar Excel
+                  </button>
+                  <button
+                    type="button"
+                    className="rounded bg-primary px-4 py-2.5 text-label-lg text-on-primary hover:bg-primary-hover transition-colors duration-state-change"
+                  >
+                    + Nueva Mercancía
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <input
+                  type="search"
+                  value={filter}
+                  onChange={(e) => setFilter(e.target.value)}
+                  placeholder="Buscar por SKU o nombre de producto..."
+                  className="w-full max-w-md rounded border border-border-subtle bg-surface px-4 py-2 text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:outline-none"
+                />
+                <div className="flex items-center gap-2">
+                  {brands.map((b) => (
+                    <button
+                      key={b}
+                      type="button"
+                      onClick={() => setBrandFilter(b)}
+                      className={`rounded px-3 py-1.5 text-label-sm transition-colors duration-state-change ${
+                        brandFilter === b
+                          ? 'bg-primary text-on-primary font-semibold'
+                          : 'border border-border-subtle bg-surface text-on-surface-muted hover:bg-surface-elevated'
+                      }`}
+                    >
+                      {b}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="w-full overflow-x-auto rounded-md border border-border-subtle bg-surface">
+                <table className="w-full border-collapse text-left">
+                  <thead>
+                    <tr className="border-b border-border-subtle bg-surface">
+                      <th scope="col" className="px-4 py-3 text-label-sm uppercase tracking-wider text-on-surface-muted">SKU</th>
+                      <th scope="col" className="px-4 py-3 text-label-sm uppercase tracking-wider text-on-surface-muted">Producto</th>
+                      <th scope="col" className="px-4 py-3 text-label-sm uppercase tracking-wider text-on-surface-muted">Marca</th>
+                      <th scope="col" className="px-4 py-3 text-right text-label-sm uppercase tracking-wider text-on-surface-muted">Stock</th>
+                      <th scope="col" className="px-4 py-3 text-right text-label-sm uppercase tracking-wider text-on-surface-muted">Costo Divisa</th>
+                      <th scope="col" className="px-4 py-3 text-right text-label-sm uppercase tracking-wider text-on-surface-muted">Costo Base BCV</th>
+                      <th scope="col" className="px-4 py-3 text-center text-label-sm uppercase tracking-wider text-on-surface-muted">Moneda Base</th>
+                      <th scope="col" className="px-4 py-3 text-right text-label-sm uppercase tracking-wider text-on-surface-muted">Precio Detal</th>
+                      <th scope="col" className="px-4 py-3 text-right text-label-sm uppercase tracking-wider text-on-surface-muted">Margen</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border-subtle">
+                    {filtered.map((p) => {
+                      const costBcv = p.costUsd * tasaBcv;
+                      const margin = p.priceUsd > 0 ? ((p.priceUsd - p.costUsd) / p.priceUsd) * 100 : 0;
+                      const lowStock = p.stock < 3;
+                      return (
+                        <tr key={p.id} className="transition-colors duration-state-change hover:bg-surface-elevated">
+                          <td className="px-4 py-3 font-mono text-mono-md text-on-surface-muted tabular-nums whitespace-nowrap">{p.sku}</td>
+                          <td className="px-4 py-3 text-body-md text-on-surface font-medium">{p.name}</td>
+                          <td className="px-4 py-3 text-body-sm text-on-surface-muted whitespace-nowrap">{p.brand}</td>
+                          <td className={`px-4 py-3 text-right font-mono text-body-md tabular-nums whitespace-nowrap ${lowStock ? 'text-danger font-semibold' : 'text-on-surface'}`}>
+                            {p.stock}
+                          </td>
+                          <td className="px-4 py-3 text-right text-body-md text-on-surface tabular-nums whitespace-nowrap">{formatUsd(p.costUsd)}</td>
+                          <td className="px-4 py-3 text-right text-body-md text-on-surface-muted tabular-nums whitespace-nowrap">{formatBs(costBcv)}</td>
+                          <td className="px-4 py-3 text-center font-mono text-label-sm text-on-surface-muted whitespace-nowrap">{p.baseCurrency}</td>
+                          <td className="px-4 py-3 text-right text-body-md text-on-surface font-semibold tabular-nums whitespace-nowrap">{formatUsd(p.priceUsd)}</td>
+                          <td className="px-4 py-3 text-right text-body-md text-primary font-semibold tabular-nums whitespace-nowrap">{margin.toFixed(1)}%</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </main>
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<InventarioScreen />);
+  </script>
+
+
+</body></html>

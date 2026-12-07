@@ -1,0 +1,6 @@
+{
+  "name": "Chiks Beauty Supply — POS & ERP",
+  "description": "Sistema POS y ERP multi-moneda (Bs BCV / USD) para Chiks Beauty Supply en La Candelaria, Caracas.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

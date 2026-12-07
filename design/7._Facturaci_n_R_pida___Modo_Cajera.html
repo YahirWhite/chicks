@@ -1,0 +1,417 @@
+<!DOCTYPE html><html lang="es" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>7. Facturación Rápida — Modo Cajera — Chiks Beauty Supply</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="d71038e2e12accfb===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#0D0D0D',
+        'on-background': '#FFFFFF',
+        'surface': '#161616',
+        'on-surface': '#FFFFFF',
+        'surface-elevated': '#1E1E1E',
+        'on-surface-elevated': '#FFFFFF',
+        'on-surface-muted': '#A3A3A3',
+        'border-subtle': '#262626',
+        'primary': '#D4AF37',
+        'on-primary': '#0D0D0D',
+        'primary-hover': '#B89426',
+        'primary-tint': '#241A00',
+        'success': '#4AE176',
+        'danger': '#FF5451',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '14px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '150ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Display:wght@500;600;700&amp;family=Red+Hat+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body class="bg-background text-on-background font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div id="root" class="min-h-screen"></div>
+
+  <script type="text/babel">
+    const { useState, useMemo } = React;
+
+    // Catálogo público para Cajera: SIN costos de compra ni márgenes de ganancia
+    const PUBLIC_CATALOG = [
+      { id: 'p1', sku: 'CHK-0014', name: 'Labial Matte Velvet Ruby', brand: 'Mombray', category: 'Labiales', stock: 18, retailUsd: 14.00, wholesaleUsd: 11.90, promoTag: 'Mayor 3+ uds' },
+      { id: 'p2', sku: 'CHK-0082', name: 'Base Líquida Fit Me #220', brand: 'Tiffany', category: 'Rostro', stock: 2, retailUsd: 18.50, wholesaleUsd: 15.80, promoTag: null },
+      { id: 'p3', sku: 'CHK-0105', name: 'Polvo Compacto Translúcido', brand: 'Maxglow', category: 'Rostro', stock: 14, retailUsd: 16.00, wholesaleUsd: 13.60, promoTag: 'Promo $13.60' },
+      { id: 'p4', sku: 'CHK-0119', name: 'Máscara Lash Sensational', brand: 'Mombray', category: 'Ojos', stock: 9, retailUsd: 12.50, wholesaleUsd: 10.60, promoTag: null },
+      { id: 'p5', sku: 'CHK-0142', name: 'Sérum Niacinamida 10% + Zinc', brand: 'Maxglow', category: 'Skincare', stock: 1, retailUsd: 15.80, wholesaleUsd: 13.40, promoTag: null },
+      { id: 'p6', sku: 'CHK-0168', name: 'Paleta Sombras Nude Gold 12T', brand: 'Tiffany', category: 'Ojos', stock: 7, retailUsd: 24.00, wholesaleUsd: 20.40, promoTag: 'Promo $20.40' },
+      { id: 'p7', sku: 'CHK-0193', name: 'Delineador Líquido Waterproof', brand: 'Mombray', category: 'Ojos', stock: 22, retailUsd: 9.50, wholesaleUsd: 8.10, promoTag: 'Mayor 3+ uds' },
+      { id: 'p8', sku: 'CHK-0210', name: 'Primer Hidratante Silk Touch', brand: 'Tiffany', category: 'Rostro', stock: 11, retailUsd: 17.50, wholesaleUsd: 14.90, promoTag: null },
+      { id: 'p11', sku: 'CMB-0001', name: 'Combo Glow La Candelaria', brand: 'Chiks Combos', category: 'Combos', stock: 6, retailUsd: 38.00, wholesaleUsd: 34.00, promoTag: 'Combo Ahorro' },
+    ];
+
+    const formatBs = (val) => 'Bs. ' + Number(val || 0).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const formatUsd = (val) => '$ ' + Number(val || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    function ChiksLogo() {
+      return (
+        <svg viewBox="0 0 260 110" className="w-52 h-auto mx-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M130 6 C131.5 22, 134 24.5, 148 26 C134 27.5, 131.5 30, 130 46 C128.5 30, 126 27.5, 112 26 C126 24.5, 128.5 22, 130 6 Z" fill="#D4AF37"/>
+          <text x="130" y="76" textAnchor="middle" fill="#D4AF37" fontFamily="Georgia, 'Times New Roman', serif" fontSize="34" fontWeight="400" letterSpacing="8">CHIKS</text>
+          <text x="130" y="96" textAnchor="middle" fill="#A3A3A3" fontFamily="system-ui, -apple-system, sans-serif" fontSize="8.5" fontWeight="500" letterSpacing="3.2">BEAUTY SUPPLY  LA CANDELARIA</text>
+        </svg>
+      );
+    }
+
+    function CashierPosScreen() {
+      const tasaBcv = 46.80;
+      const tasaParalela = 54.20;
+
+      const [search, setSearch] = useState('');
+      const [category, setCategory] = useState('Todos');
+      const [cart, setCart] = useState([
+        { ...PUBLIC_CATALOG[0], qty: 3 },
+        { ...PUBLIC_CATALOG[2], qty: 1 },
+      ]);
+      const [applyIva, setApplyIva] = useState(false);
+      const [paidNotice, setPaidNotice] = useState(false);
+
+      const categories = ['Todos', 'Labiales', 'Rostro', 'Ojos', 'Skincare', 'Combos'];
+
+      const filteredProducts = useMemo(() => {
+        const q = search.trim().toLowerCase();
+        return PUBLIC_CATALOG.filter((p) => {
+          const matchCat = category === 'Todos' || p.category === category;
+          const matchQ = !q || p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q);
+          return matchCat && matchQ;
+        });
+      }, [search, category]);
+
+      const addToCart = (product) => {
+        if (product.stock <= 0) return;
+        setPaidNotice(false);
+        setCart((prev) => {
+          const existing = prev.find((i) => i.id === product.id);
+          if (existing) {
+            return prev.map((i) => (i.id === product.id ? { ...i, qty: Math.min(product.stock, i.qty + 1) } : i));
+          }
+          return [...prev, { ...product, qty: 1 }];
+        });
+      };
+
+      const updateQty = (id, delta) => {
+        setPaidNotice(false);
+        setCart((prev) =>
+          prev
+            .map((i) => (i.id === id ? { ...i, qty: Math.min(i.stock, i.qty + delta) } : i))
+            .filter((i) => i.qty > 0)
+        );
+      };
+
+      const subtotalUsd = cart.reduce((s, i) => s + i.retailUsd * i.qty, 0);
+      const ivaUsd = applyIva ? subtotalUsd * 0.16 : 0;
+      const totalUsd = subtotalUsd + ivaUsd;
+      const totalBs = totalUsd * tasaBcv;
+
+      return (
+        <div className="min-h-screen bg-background text-on-background flex">
+          {/* Sidebar Restringido para Cajera: solo Facturación (POS) y Cierre de Caja */}
+          <aside className="w-64 shrink-0 min-h-screen bg-surface border-r border-border-subtle flex flex-col justify-between">
+            <div>
+              <div className="px-3 py-4 border-b border-border-subtle">
+                <ChiksLogo />
+              </div>
+
+              <nav aria-label="Menú Cajera" className="p-3 flex flex-col gap-1.5">
+                <button
+                  type="button"
+                  className="flex w-full items-center justify-between rounded px-3.5 py-2.5 text-left bg-primary-tint border border-primary text-primary text-label-lg"
+                >
+                  <span>Facturación (POS)</span>
+                </button>
+                <button
+                  type="button"
+                  className="flex w-full items-center justify-between rounded px-3.5 py-2.5 text-left border border-transparent text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface text-label-lg transition-colors duration-state-change"
+                >
+                  <span>Cierre de Caja</span>
+                </button>
+              </nav>
+            </div>
+
+            <div className="p-3 border-t border-border-subtle flex flex-col gap-2">
+              <div className="px-3 py-2 rounded bg-background border border-border-subtle">
+                <div className="text-label-sm text-on-surface-muted">Modo Restringido</div>
+                <div className="text-body-sm text-on-surface font-mono tabular-nums mt-0.5">
+                  CAJA-01 · LA CANDELARIA
+                </div>
+              </div>
+              <button
+                type="button"
+                className="flex w-full items-center justify-center rounded border border-border-subtle bg-background px-3.5 py-2.5 text-body-sm text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface transition-colors duration-state-change"
+              >
+                Cambiar Turno / Salir
+              </button>
+            </div>
+          </aside>
+
+          {/* Contenido Derecho */}
+          <div className="flex-1 flex flex-col min-w-0 min-h-screen">
+            {/* TopHeader con Tasas en Solo Lectura */}
+            <header className="h-16 shrink-0 bg-surface border-b border-border-subtle px-6 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-4">
+                <label className="flex items-center gap-2">
+                  <span className="text-label-sm uppercase tracking-wider text-on-surface-muted">Tasa BCV</span>
+                  <input
+                    type="text"
+                    readOnly
+                    disabled
+                    value={tasaBcv.toFixed(2)}
+                    className="w-20 rounded border border-border-subtle bg-background px-2.5 py-1.5 font-mono text-body-sm text-on-surface-muted tabular-nums cursor-not-allowed opacity-80"
+                  />
+                </label>
+
+                <label className="flex items-center gap-2">
+                  <span className="text-label-sm uppercase tracking-wider text-on-surface-muted">Tasa Paralela</span>
+                  <input
+                    type="text"
+                    readOnly
+                    disabled
+                    value={tasaParalela.toFixed(2)}
+                    className="w-20 rounded border border-border-subtle bg-background px-2.5 py-1.5 font-mono text-body-sm text-on-surface-muted tabular-nums cursor-not-allowed opacity-80"
+                  />
+                </label>
+
+                <span className="rounded border border-border-subtle bg-background px-2.5 py-1 text-label-sm text-on-surface-muted">
+                  Solo lectura
+                </span>
+              </div>
+
+              <div className="inline-flex items-center gap-2 rounded border border-border-subtle bg-background px-3 py-1.5 text-body-sm">
+                <span className="h-2 w-2 rounded-full bg-success" aria-hidden="true"></span>
+                <span className="font-medium text-on-surface">Cajera Turno</span>
+                <span className="text-on-surface-muted">|</span>
+                <span className="font-mono text-label-sm text-primary">CASHIER</span>
+              </div>
+            </header>
+
+            <main className="flex-1 p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              {/* Catálogo Público */}
+              <section className="lg:col-span-7 xl:col-span-8 flex flex-col gap-4">
+                <div>
+                  <h1 className="font-headline text-headline-lg text-on-surface">Facturación Rápida</h1>
+                  <p className="text-body-sm text-on-surface-muted">
+                    Precios al público en Bs BCV y promociones vigentes en divisas.
+                  </p>
+                </div>
+
+                <div className="flex flex-col gap-3 rounded-md border border-border-subtle bg-surface p-4">
+                  <input
+                    type="search"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Buscar por SKU, producto o marca..."
+                    className="w-full rounded border border-border-subtle bg-background px-4 py-2.5 text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:outline-none"
+                  />
+                  <div className="flex flex-wrap items-center gap-2">
+                    {categories.map((cat) => (
+                      <button
+                        key={cat}
+                        type="button"
+                        onClick={() => setCategory(cat)}
+                        className={`rounded px-3 py-1.5 text-label-sm transition-colors duration-state-change ${
+                          category === cat
+                            ? 'bg-primary text-on-primary font-semibold'
+                            : 'border border-border-subtle bg-background text-on-surface-muted hover:bg-surface-elevated'
+                        }`}
+                      >
+                        {cat}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+                  {filteredProducts.map((p) => {
+                    const priceBs = p.retailUsd * tasaBcv;
+                    const lowStock = p.stock < 3;
+                    return (
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() => addToCart(p)}
+                        className="flex flex-col justify-between rounded-md border border-border-subtle bg-surface p-4 text-left transition-colors duration-state-change hover:bg-surface-elevated hover:border-primary"
+                      >
+                        <div className="w-full">
+                          <div className="flex items-center justify-between gap-2 mb-2">
+                            <span className="font-mono text-mono-sm text-on-surface-muted tabular-nums">{p.sku}</span>
+                            <span className={`text-label-sm tabular-nums font-medium ${lowStock ? 'text-danger' : 'text-on-surface-muted'}`}>
+                              Stock: {p.stock}
+                            </span>
+                          </div>
+                          <div className="text-title-md text-on-surface leading-snug mb-1">{p.name}</div>
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-body-sm text-on-surface-muted">{p.brand}</span>
+                            {p.promoTag && (
+                              <span className="font-mono text-label-sm text-primary">{p.promoTag}</span>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="mt-4 pt-3 border-t border-border-subtle flex items-baseline justify-between w-full">
+                          <span className="text-body-md font-semibold text-primary tabular-nums">{formatBs(priceBs)}</span>
+                          <span className="text-body-sm font-mono text-on-surface-muted tabular-nums">{formatUsd(p.retailUsd)}</span>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+
+              {/* Orden Actual */}
+              <section className="lg:col-span-5 xl:col-span-4 rounded-md border border-border-subtle bg-surface flex flex-col">
+                <div className="px-5 py-4 border-b border-border-subtle flex items-center justify-between">
+                  <div>
+                    <h2 className="font-headline text-headline-md text-on-surface">Orden Actual</h2>
+                    <p className="text-body-sm text-on-surface-muted tabular-nums">
+                      {cart.reduce((s, i) => s + i.qty, 0)} unidades en factura
+                    </p>
+                  </div>
+                  {cart.length > 0 && (
+                    <button type="button" onClick={() => setCart([])} className="text-label-sm text-on-surface-muted hover:text-danger">
+                      Vaciar
+                    </button>
+                  )}
+                </div>
+
+                <div className="p-4 flex flex-col gap-2 border-b border-border-subtle">
+                  {cart.map((item) => (
+                    <div key={item.id} className="flex items-center justify-between gap-3 rounded border border-border-subtle bg-background p-3">
+                      <div className="min-w-0 flex-1">
+                        <div className="text-body-md font-medium text-on-surface truncate">{item.name}</div>
+                        <div className="text-body-sm text-on-surface-muted tabular-nums">
+                          {formatBs(item.retailUsd * tasaBcv)} c/u · {formatUsd(item.retailUsd)}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onClick={() => updateQty(item.id, -1)} className="h-7 w-7 rounded border border-border-subtle bg-surface text-on-surface hover:bg-surface-elevated font-mono">−</button>
+                        <span className="w-7 text-center font-mono text-body-sm text-on-surface tabular-nums">{item.qty}</span>
+                        <button type="button" onClick={() => updateQty(item.id, 1)} className="h-7 w-7 rounded border border-border-subtle bg-surface text-on-surface hover:bg-surface-elevated font-mono">+</button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="p-5 flex flex-col gap-3">
+                  <div className="flex items-center justify-between text-body-md">
+                    <span className="text-on-surface-muted">Subtotal</span>
+                    <span className="text-on-surface tabular-nums">{formatBs(subtotalUsd * tasaBcv)}</span>
+                  </div>
+
+                  <div className="flex items-center justify-between text-body-md">
+                    <label className="flex items-center gap-2 text-on-surface-muted cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={applyIva}
+                        onChange={(e) => setApplyIva(e.target.checked)}
+                        className="rounded border-border-subtle bg-background text-primary focus:ring-primary"
+                      />
+                      <span>IVA (16%)</span>
+                    </label>
+                    <span className="text-on-surface-muted tabular-nums">{formatBs(ivaUsd * tasaBcv)}</span>
+                  </div>
+
+                  <div className="pt-3 mt-1 border-t border-border-subtle flex items-center justify-between">
+                    <div>
+                      <div className="text-label-sm uppercase tracking-wider text-on-surface-muted">Total a Cobrar</div>
+                      <div className="text-body-sm font-mono text-on-surface-muted tabular-nums mt-0.5">
+                        Promo Divisas: {formatUsd(totalUsd)}
+                      </div>
+                    </div>
+                    <div className="font-display text-display-lg-mobile text-primary tabular-nums">
+                      {formatBs(totalBs)}
+                    </div>
+                  </div>
+
+                  {paidNotice && (
+                    <div className="rounded border border-primary bg-primary-tint px-3 py-2 text-body-sm text-primary">
+                      Orden enviada a Checkout de Pagos Mixtos.
+                    </div>
+                  )}
+
+                  <button
+                    type="button"
+                    disabled={cart.length === 0}
+                    onClick={() => setPaidNotice(true)}
+                    className="mt-2 inline-flex w-full items-center justify-center rounded bg-primary px-5 py-4 text-title-md text-on-primary transition-colors duration-state-change hover:bg-primary-hover disabled:opacity-40"
+                  >
+                    Cobrar Factura
+                  </button>
+                </div>
+              </section>
+            </main>
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<CashierPosScreen />);
+  </script>
+
+
+</body></html>

@@ -1,0 +1,360 @@
+<!DOCTYPE html><html lang="es" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>5. Checkout de Pagos Mixtos y Vista Previa PDF — Chiks Beauty Supply</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="d71038e2e12accfb===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#0D0D0D',
+        'on-background': '#FFFFFF',
+        'surface': '#161616',
+        'on-surface': '#FFFFFF',
+        'surface-elevated': '#1E1E1E',
+        'on-surface-elevated': '#FFFFFF',
+        'on-surface-muted': '#A3A3A3',
+        'border-subtle': '#262626',
+        'primary': '#D4AF37',
+        'on-primary': '#0D0D0D',
+        'primary-hover': '#B89426',
+        'primary-tint': '#241A00',
+        'success': '#4AE176',
+        'danger': '#FF5451',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '14px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '150ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Display:wght@500;600;700&amp;family=Red+Hat+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body class="bg-background text-on-background font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div id="root" class="min-h-screen"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    const PAYMENT_METHODS = [
+      { id: 'Efectivo', label: 'Efectivo ($)', currency: 'USD' },
+      { id: 'Binance', label: 'Binance (USDT)', currency: 'USD' },
+      { id: 'Pago Móvil', label: 'Pago Móvil (Bs.)', currency: 'BS' },
+      { id: 'Punto', label: 'Punto de Venta (Bs.)', currency: 'BS' },
+      { id: 'Biopago', label: 'Biopago BDV (Bs.)', currency: 'BS' },
+      { id: 'Crédito', label: 'Crédito / Cashea ($)', currency: 'USD' },
+    ];
+
+    const INVOICE_ITEMS = [
+      { sku: 'CHK-0014', name: 'Labial Matte Velvet Ruby', qty: 2, unitUsd: 14.00 },
+      { sku: 'CHK-0105', name: 'Polvo Compacto Translúcido', qty: 1, unitUsd: 16.00 },
+    ];
+
+    const formatBs = (val) => 'Bs. ' + Number(val || 0).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const formatUsd = (val) => '$ ' + Number(val || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    function ChiksLogo() {
+      return (
+        <svg viewBox="0 0 260 110" className="w-44 h-auto mx-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M130 6 C131.5 22, 134 24.5, 148 26 C134 27.5, 131.5 30, 130 46 C128.5 30, 126 27.5, 112 26 C126 24.5, 128.5 22, 130 6 Z" fill="#D4AF37"/>
+          <text x="130" y="76" textAnchor="middle" fill="#D4AF37" fontFamily="Georgia, 'Times New Roman', serif" fontSize="34" fontWeight="400" letterSpacing="8">CHIKS</text>
+          <text x="130" y="96" textAnchor="middle" fill="#A3A3A3" fontFamily="system-ui, -apple-system, sans-serif" fontSize="8.5" fontWeight="500" letterSpacing="3.2">BEAUTY SUPPLY  LA CANDELARIA</text>
+        </svg>
+      );
+    }
+
+    function CheckoutPdfScreen() {
+      const tasaBcv = 46.80;
+      const subtotalUsd = 44.00;
+      const ivaUsd = 7.04;
+      const totalUsd = subtotalUsd + ivaUsd;
+      const totalBs = totalUsd * tasaBcv;
+
+      const [payments, setPayments] = useState([
+        { id: 1, method: 'Efectivo', amount: '25.00', reference: 'Billete $20 + $5' },
+        { id: 2, method: 'Pago Móvil', amount: '750.00', reference: '0412-9842' },
+        { id: 3, method: 'Binance', amount: '10.02', reference: 'USDT-8814' },
+      ]);
+      const [generated, setGenerated] = useState(false);
+
+      const addLine = () => {
+        setPayments((prev) => [...prev, { id: Date.now(), method: 'Punto', amount: '0.00', reference: '' }]);
+      };
+
+      const updateLine = (id, field, val) => {
+        setPayments((prev) => prev.map((p) => (p.id === id ? { ...p, [field]: val } : p)));
+      };
+
+      const removeLine = (id) => {
+        if (payments.length <= 1) return;
+        setPayments((prev) => prev.filter((p) => p.id !== id));
+      };
+
+      const paidUsd = payments.reduce((acc, line) => {
+        const meta = PAYMENT_METHODS.find((m) => m.id === line.method);
+        const val = parseFloat(line.amount) || 0;
+        return acc + (meta && meta.currency === 'BS' ? val / tasaBcv : val);
+      }, 0);
+
+      const remainingUsd = Math.max(0, totalUsd - paidUsd);
+      const remainingBs = remainingUsd * tasaBcv;
+      const isSettled = remainingUsd <= 0.05;
+
+      return (
+        <div className="min-h-screen bg-background text-on-background flex items-center justify-center p-6">
+          <div className="w-full max-w-6xl rounded-md border border-border-subtle bg-surface overflow-hidden">
+            <header className="flex items-center justify-between border-b border-border-subtle px-6 py-4">
+              <div>
+                <h1 className="font-headline text-headline-md text-on-surface">
+                  Checkout de Pagos Mixtos y Vista Previa PDF
+                </h1>
+                <p className="text-body-sm text-on-surface-muted tabular-nums">
+                  Nota de Entrega #NE-00413 · Tasa BCV {tasaBcv.toFixed(2)} Bs/$ · Cajero: Yahir
+                </p>
+              </div>
+              <div className="flex items-center gap-4 tabular-nums">
+                <div className="text-right">
+                  <div className="text-label-sm text-on-surface-muted">Total Divisas</div>
+                  <div className="font-headline text-headline-md text-on-surface">{formatUsd(totalUsd)}</div>
+                </div>
+                <div className="text-right">
+                  <div className="text-label-sm text-on-surface-muted">Total Bolívares</div>
+                  <div className="font-headline text-headline-md text-primary">{formatBs(totalBs)}</div>
+                </div>
+              </div>
+            </header>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-border-subtle">
+              {/* Columna Izquierda: Pagos Mixtos */}
+              <section className="lg:col-span-7 p-6 flex flex-col gap-5">
+                <div className="flex items-center justify-between">
+                  <h2 className="font-headline text-title-md text-on-surface">
+                    División de Pagos (Multi-Moneda)
+                  </h2>
+                  <button
+                    type="button"
+                    onClick={addLine}
+                    className="rounded border border-border-subtle bg-background px-3 py-1.5 text-label-sm text-on-surface hover:bg-surface-elevated"
+                  >
+                    + Agregar Método
+                  </button>
+                </div>
+
+                <div className="flex flex-col gap-3">
+                  {payments.map((line) => (
+                    <div key={line.id} className="grid grid-cols-12 gap-2 items-center rounded border border-border-subtle bg-background p-3">
+                      <div className="col-span-4">
+                        <select
+                          value={line.method}
+                          onChange={(e) => updateLine(line.id, 'method', e.target.value)}
+                          className="w-full rounded border border-border-subtle bg-surface px-2.5 py-2 text-body-sm text-on-surface focus:border-primary focus:outline-none"
+                        >
+                          {PAYMENT_METHODS.map((m) => (
+                            <option key={m.id} value={m.id}>{m.label}</option>
+                          ))}
+                        </select>
+                      </div>
+                      <div className="col-span-3">
+                        <input
+                          type="number"
+                          step="0.01"
+                          value={line.amount}
+                          onChange={(e) => updateLine(line.id, 'amount', e.target.value)}
+                          className="w-full rounded border border-border-subtle bg-surface px-2.5 py-2 text-right font-mono text-body-sm text-on-surface tabular-nums focus:border-primary focus:outline-none"
+                        />
+                      </div>
+                      <div className="col-span-4">
+                        <input
+                          type="text"
+                          value={line.reference}
+                          onChange={(e) => updateLine(line.id, 'reference', e.target.value)}
+                          placeholder="Referencia..."
+                          className="w-full rounded border border-border-subtle bg-surface px-2.5 py-2 font-mono text-body-sm text-on-surface placeholder:text-on-surface-muted focus:border-primary focus:outline-none"
+                        />
+                      </div>
+                      <div className="col-span-1 flex justify-end">
+                        <button
+                          type="button"
+                          onClick={() => removeLine(line.id)}
+                          className="h-8 w-8 rounded text-on-surface-muted hover:text-danger font-mono"
+                          aria-label="Eliminar pago"
+                        >
+                          ×
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="rounded border border-border-subtle bg-background p-4 flex items-center justify-between">
+                  <div>
+                    <div className="text-label-sm uppercase tracking-wider text-on-surface-muted">Saldo Restante por Pagar</div>
+                    <div className="text-body-sm text-on-surface-muted tabular-nums mt-0.5">
+                      Abonado: {formatUsd(paidUsd)} ({formatBs(paidUsd * tasaBcv)})
+                    </div>
+                  </div>
+                  <div className={`font-headline text-headline-md tabular-nums ${isSettled ? 'text-success' : 'text-danger'}`}>
+                    {isSettled ? 'Saldado (Bs. 0.00)' : `${formatBs(remainingBs)} · ${formatUsd(remainingUsd)}`}
+                  </div>
+                </div>
+
+                {generated && (
+                  <div className="rounded border border-primary bg-primary-tint px-4 py-3 text-body-sm text-primary">
+                    Nota de Entrega #NE-00413 confirmada y lista para impresión térmica / PDF.
+                  </div>
+                )}
+
+                <div className="mt-auto pt-2 flex justify-end gap-3">
+                  <button
+                    type="button"
+                    className="rounded border border-border-subtle bg-background px-4 py-3 text-label-lg text-on-surface hover:bg-surface-elevated"
+                  >
+                    Volver al POS
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setGenerated(true)}
+                    className="rounded bg-primary px-6 py-3 text-label-lg text-on-primary hover:bg-primary-hover transition-colors duration-state-change"
+                  >
+                    Confirmar y Generar PDF
+                  </button>
+                </div>
+              </section>
+
+              {/* Columna Derecha: Vista Previa Nota de Entrega PDF */}
+              <section className="lg:col-span-5 bg-background p-6 flex flex-col gap-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-label-sm uppercase tracking-wider text-on-surface-muted">
+                    Vista Previa · Nota de Entrega PDF
+                  </span>
+                  <span className="font-mono text-label-sm text-primary">A4 / Ticket 80mm</span>
+                </div>
+
+                <div className="rounded border border-border-subtle bg-surface p-6 flex flex-col gap-4">
+                  <div className="border-b border-border-subtle pb-4 flex flex-col items-center text-center">
+                    <ChiksLogo />
+                    <p className="text-body-sm text-on-surface-muted mt-2">
+                      Grupo Chiks 2026, C.A. · RIF: J-50482910-4
+                    </p>
+                    <p className="text-label-sm text-on-surface-muted">
+                      Av. Urdaneta, La Candelaria, Caracas
+                    </p>
+                  </div>
+
+                  <div className="flex justify-between text-body-sm border-b border-border-subtle pb-3 tabular-nums">
+                    <div>
+                      <div className="text-on-surface-muted">Documento</div>
+                      <div className="font-mono text-on-surface">NE-00413</div>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-on-surface-muted">Fecha / Tasa</div>
+                      <div className="font-mono text-on-surface">06/12/2026 · {tasaBcv.toFixed(2)}</div>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col gap-2 border-b border-border-subtle pb-3">
+                    {INVOICE_ITEMS.map((item) => (
+                      <div key={item.sku} className="flex justify-between text-body-sm tabular-nums">
+                        <div>
+                          <div className="text-on-surface">{item.qty}× {item.name}</div>
+                          <div className="font-mono text-label-sm text-on-surface-muted">{item.sku}</div>
+                        </div>
+                        <div className="font-mono text-on-surface">{formatUsd(item.qty * item.unitUsd)}</div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="flex flex-col gap-1.5 text-body-sm border-b border-border-subtle pb-3 tabular-nums">
+                    <div className="flex justify-between text-on-surface-muted">
+                      <span>Subtotal</span>
+                      <span>{formatUsd(subtotalUsd)}</span>
+                    </div>
+                    <div className="flex justify-between text-on-surface-muted">
+                      <span>IVA (16%)</span>
+                      <span>{formatUsd(ivaUsd)}</span>
+                    </div>
+                    <div className="flex justify-between text-title-md text-primary font-semibold pt-1">
+                      <span>TOTAL</span>
+                      <span>{formatBs(totalBs)} ({formatUsd(totalUsd)})</span>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col gap-1 text-label-sm">
+                    <span className="uppercase tracking-wider text-on-surface-muted mb-1">Pagos Registrados</span>
+                    {payments.map((p) => (
+                      <div key={p.id} className="flex justify-between text-on-surface tabular-nums">
+                        <span>{p.method} {p.reference ? `(${p.reference})` : ''}</span>
+                        <span className="font-mono">{p.amount}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<CheckoutPdfScreen />);
+  </script>
+
+
+</body></html>

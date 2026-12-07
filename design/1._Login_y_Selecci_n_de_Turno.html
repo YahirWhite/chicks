@@ -1,0 +1,217 @@
+<!DOCTYPE html><html lang="es" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>1. Login y Selección de Turno — Chiks Beauty Supply</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="d71038e2e12accfb===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#0D0D0D',
+        'on-background': '#FFFFFF',
+        'surface': '#161616',
+        'on-surface': '#FFFFFF',
+        'surface-elevated': '#1E1E1E',
+        'on-surface-elevated': '#FFFFFF',
+        'on-surface-muted': '#A3A3A3',
+        'border-subtle': '#262626',
+        'primary': '#D4AF37',
+        'on-primary': '#0D0D0D',
+        'primary-hover': '#B89426',
+        'primary-tint': '#241A00',
+        'success': '#4AE176',
+        'danger': '#FF5451',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '14px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '150ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&amp;family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Display:wght@500;600;700&amp;family=Red+Hat+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body class="bg-background text-on-background font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div id="root" class="min-h-screen"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    function ChiksLogo() {
+      return (
+        <svg viewBox="0 0 260 110" className="w-52 h-auto mx-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M130 6 C131.5 22, 134 24.5, 148 26 C134 27.5, 131.5 30, 130 46 C128.5 30, 126 27.5, 112 26 C126 24.5, 128.5 22, 130 6 Z" fill="#D4AF37"/>
+          <text x="130" y="76" textAnchor="middle" fill="#D4AF37" fontFamily="Georgia, 'Times New Roman', serif" fontSize="34" fontWeight="400" letterSpacing="8">CHIKS</text>
+          <text x="130" y="96" textAnchor="middle" fill="#A3A3A3" fontFamily="system-ui, -apple-system, sans-serif" fontSize="8.5" fontWeight="500" letterSpacing="3.2">BEAUTY SUPPLY  LA CANDELARIA</text>
+        </svg>
+      );
+    }
+
+    function LoginScreen() {
+      const [selectedUser, setSelectedUser] = useState('ADMIN');
+      const [pin, setPin] = useState('2026');
+      const [status, setStatus] = useState('');
+
+      const users = [
+        { role: 'ADMIN', name: 'Yahir', title: 'Gerencia · Control Total' },
+        { role: 'CAJERO', name: 'Sofía', title: 'Caja 01 · Facturación' },
+      ];
+
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        if (pin.length < 4) {
+          setStatus('error');
+          return;
+        }
+        setStatus('ok');
+      };
+
+      const activeUser = users.find((u) => u.role === selectedUser) || users[0];
+
+      return (
+        <div className="min-h-screen bg-background flex flex-col items-center justify-center p-6">
+          <div className="w-full max-w-md rounded-md border border-border-subtle bg-surface p-8">
+            <div className="border-b border-border-subtle pb-6 mb-6 flex flex-col items-center">
+              <ChiksLogo />
+              <p className="text-body-sm text-on-surface-muted mt-3">
+                Grupo Chiks 2026, C.A. · Terminal POS &amp; ERP
+              </p>
+            </div>
+
+            <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+              <div>
+                <span className="block text-label-sm uppercase tracking-wider text-on-surface-muted mb-2">
+                  Operador de Caja
+                </span>
+                <div className="grid grid-cols-2 gap-3">
+                  {users.map((u) => {
+                    const active = selectedUser === u.role;
+                    return (
+                      <button
+                        key={u.role}
+                        type="button"
+                        onClick={() => { setSelectedUser(u.role); setStatus(''); }}
+                        className={`flex flex-col items-start rounded border p-3 text-left transition-colors duration-state-change ${
+                          active
+                            ? 'border-primary bg-surface-elevated text-on-surface'
+                            : 'border-border-subtle bg-background text-on-surface-muted hover:bg-surface-elevated'
+                        }`}
+                      >
+                        <div className="flex w-full items-center justify-between mb-1">
+                          <span className="text-title-md text-on-surface">{u.name}</span>
+                          <span className={`font-mono text-label-sm ${active ? 'text-primary' : 'text-on-surface-muted'}`}>
+                            {u.role}
+                          </span>
+                        </div>
+                        <span className="text-body-sm text-on-surface-muted">{u.title}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <label className="flex flex-col gap-1.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-label-sm uppercase tracking-wider text-on-surface-muted">
+                    PIN Numérico
+                  </span>
+                  <span className="font-mono text-label-sm text-on-surface-muted tabular-nums">
+                    4 - 6 dígitos
+                  </span>
+                </div>
+                <input
+                  type="password"
+                  inputMode="numeric"
+                  maxLength={6}
+                  value={pin}
+                  onChange={(e) => { setPin(e.target.value.replace(/\D/g, '')); setStatus(''); }}
+                  placeholder="••••"
+                  className="w-full rounded border border-border-subtle bg-background px-4 py-3 text-center font-mono text-headline-lg tracking-[0.4em] text-on-surface tabular-nums placeholder:text-on-surface-muted focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                />
+              </label>
+
+              {status === 'error' && (
+                <p role="alert" className="text-body-sm text-danger text-center">
+                  El PIN debe tener al menos 4 dígitos numéricos.
+                </p>
+              )}
+
+              {status === 'ok' && (
+                <div className="rounded border border-primary bg-primary-tint px-4 py-2.5 text-body-sm text-primary text-center">
+                  Sesión iniciada: {activeUser.name} ({activeUser.role})
+                </div>
+              )}
+
+              <button
+                type="submit"
+                className="mt-1 inline-flex w-full items-center justify-center gap-2 rounded bg-primary px-4 py-3.5 text-label-lg text-on-primary transition-colors duration-state-change hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                <span>Ingresar</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<LoginScreen />);
+  </script>
+
+
+</body></html>

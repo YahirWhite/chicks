@@ -1,0 +1,339 @@
+<!DOCTYPE html><html lang="es" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>8. Cierre de Caja — Modo Cajera — Chiks Beauty Supply</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="d71038e2e12accfb===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#0D0D0D',
+        'on-background': '#FFFFFF',
+        'surface': '#161616',
+        'on-surface': '#FFFFFF',
+        'surface-elevated': '#1E1E1E',
+        'on-surface-elevated': '#FFFFFF',
+        'on-surface-muted': '#A3A3A3',
+        'border-subtle': '#262626',
+        'primary': '#D4AF37',
+        'on-primary': '#0D0D0D',
+        'primary-hover': '#B89426',
+        'primary-tint': '#241A00',
+        'success': '#4AE176',
+        'danger': '#FF5451',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '6px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.4px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '14px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '150ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Red+Hat+Display:wght@500;600;700&amp;family=Red+Hat+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body class="bg-background text-on-background font-body antialiased selection:bg-primary selection:text-on-primary">
+  <div id="root" class="min-h-screen"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    const SHIFT_PAYMENTS = [
+      { id: 'efectivo', method: 'Efectivo ($)', txCount: 14, amountUsd: 485.00, amountBs: 22698.00, declaredUsd: '485.00' },
+      { id: 'binance', method: 'Binance (USDT)', txCount: 8, amountUsd: 312.50, amountBs: 14625.00, declaredUsd: '312.50' },
+      { id: 'pagomovil', method: 'Pago Móvil (Bs.)', txCount: 19, amountUsd: 420.00, amountBs: 19656.00, declaredUsd: '420.00' },
+      { id: 'punto', method: 'Punto de Venta (Bs.)', txCount: 11, amountUsd: 295.00, amountBs: 13806.00, declaredUsd: '295.00' },
+      { id: 'credito', method: 'Crédito / Cashea', txCount: 4, amountUsd: 180.00, amountBs: 8424.00, declaredUsd: '180.00' },
+      { id: 'biopago', method: 'Biopago BDV (Bs.)', txCount: 6, amountUsd: 150.00, amountBs: 7020.00, declaredUsd: '150.00' },
+    ];
+
+    const formatBs = (val) => 'Bs. ' + Number(val || 0).toLocaleString('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const formatUsd = (val) => '$ ' + Number(val || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    function ChiksLogo() {
+      return (
+        <svg viewBox="0 0 260 110" className="w-52 h-auto mx-auto" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M130 6 C131.5 22, 134 24.5, 148 26 C134 27.5, 131.5 30, 130 46 C128.5 30, 126 27.5, 112 26 C126 24.5, 128.5 22, 130 6 Z" fill="#D4AF37"/>
+          <text x="130" y="76" textAnchor="middle" fill="#D4AF37" fontFamily="Georgia, 'Times New Roman', serif" fontSize="34" fontWeight="400" letterSpacing="8">CHIKS</text>
+          <text x="130" y="96" textAnchor="middle" fill="#A3A3A3" fontFamily="system-ui, -apple-system, sans-serif" fontSize="8.5" fontWeight="500" letterSpacing="3.2">BEAUTY SUPPLY  LA CANDELARIA</text>
+        </svg>
+      );
+    }
+
+    function CierreCajaScreen() {
+      const tasaBcv = 46.80;
+      const tasaParalela = 54.20;
+
+      const [rows, setRows] = useState(SHIFT_PAYMENTS);
+      const [notes, setNotes] = useState('Entrega de fondo de caja completo y lotes de punto de venta cerrados.');
+      const [exportStatus, setExportStatus] = useState('');
+
+      const updateDeclared = (id, val) => {
+        setRows((prev) => prev.map((r) => (r.id === id ? { ...r, declaredUsd: val } : r)));
+      };
+
+      const totalExpectedUsd = rows.reduce((s, r) => s + r.amountUsd, 0);
+      const totalExpectedBs = rows.reduce((s, r) => s + r.amountBs, 0);
+      const totalDeclaredUsd = rows.reduce((s, r) => s + (parseFloat(r.declaredUsd) || 0), 0);
+      const diffUsd = totalDeclaredUsd - totalExpectedUsd;
+
+      return (
+        <div className="min-h-screen bg-background text-on-background flex">
+          {/* Sidebar Restringido para Cajera */}
+          <aside className="w-64 shrink-0 min-h-screen bg-surface border-r border-border-subtle flex flex-col justify-between">
+            <div>
+              <div className="px-3 py-4 border-b border-border-subtle">
+                <ChiksLogo />
+              </div>
+
+              <nav aria-label="Menú Cajera" className="p-3 flex flex-col gap-1.5">
+                <button
+                  type="button"
+                  className="flex w-full items-center justify-between rounded px-3.5 py-2.5 text-left border border-transparent text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface text-label-lg transition-colors duration-state-change"
+                >
+                  <span>Facturación (POS)</span>
+                </button>
+                <button
+                  type="button"
+                  className="flex w-full items-center justify-between rounded px-3.5 py-2.5 text-left bg-primary-tint border border-primary text-primary text-label-lg"
+                >
+                  <span>Cierre de Caja</span>
+                </button>
+              </nav>
+            </div>
+
+            <div className="p-3 border-t border-border-subtle flex flex-col gap-2">
+              <div className="px-3 py-2 rounded bg-background border border-border-subtle">
+                <div className="text-label-sm text-on-surface-muted">Modo Restringido</div>
+                <div className="text-body-sm text-on-surface font-mono tabular-nums mt-0.5">
+                  CAJA-01 · LA CANDELARIA
+                </div>
+              </div>
+              <button
+                type="button"
+                className="flex w-full items-center justify-center rounded border border-border-subtle bg-background px-3.5 py-2.5 text-body-sm text-on-surface-muted hover:bg-surface-elevated hover:text-on-surface transition-colors duration-state-change"
+              >
+                Cambiar Turno / Salir
+              </button>
+            </div>
+          </aside>
+
+          {/* Contenido Derecho */}
+          <div className="flex-1 flex flex-col min-w-0 min-h-screen">
+            <header className="h-16 shrink-0 bg-surface border-b border-border-subtle px-6 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-4">
+                <label className="flex items-center gap-2">
+                  <span className="text-label-sm uppercase tracking-wider text-on-surface-muted">Tasa BCV</span>
+                  <input
+                    type="text"
+                    readOnly
+                    disabled
+                    value={tasaBcv.toFixed(2)}
+                    className="w-20 rounded border border-border-subtle bg-background px-2.5 py-1.5 font-mono text-body-sm text-on-surface-muted tabular-nums cursor-not-allowed opacity-80"
+                  />
+                </label>
+                <label className="flex items-center gap-2">
+                  <span className="text-label-sm uppercase tracking-wider text-on-surface-muted">Tasa Paralela</span>
+                  <input
+                    type="text"
+                    readOnly
+                    disabled
+                    value={tasaParalela.toFixed(2)}
+                    className="w-20 rounded border border-border-subtle bg-background px-2.5 py-1.5 font-mono text-body-sm text-on-surface-muted tabular-nums cursor-not-allowed opacity-80"
+                  />
+                </label>
+                <span className="rounded border border-border-subtle bg-background px-2.5 py-1 text-label-sm text-on-surface-muted">
+                  Solo lectura
+                </span>
+              </div>
+
+              <div className="inline-flex items-center gap-2 rounded border border-border-subtle bg-background px-3 py-1.5 text-body-sm">
+                <span className="h-2 w-2 rounded-full bg-success" aria-hidden="true"></span>
+                <span className="font-medium text-on-surface">Cajera Turno</span>
+                <span className="text-on-surface-muted">|</span>
+                <span className="font-mono text-label-sm text-primary">CASHIER</span>
+              </div>
+            </header>
+
+            <main className="flex-1 p-6 flex flex-col gap-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                  <h1 className="font-headline text-headline-lg text-on-surface">Cierre de Caja y Exportación</h1>
+                  <p className="text-body-sm text-on-surface-muted tabular-nums">
+                    Turno Mañana · 62 operaciones registradas · Tasa BCV de referencia {tasaBcv.toFixed(2)} Bs/$
+                  </p>
+                </div>
+                <div className="rounded border border-border-subtle bg-surface px-4 py-2.5 text-right tabular-nums">
+                  <div className="text-label-sm uppercase text-on-surface-muted">Total Cobrado en Turno</div>
+                  <div className="font-headline text-headline-md text-primary">
+                    {formatBs(totalExpectedBs)} · {formatUsd(totalExpectedUsd)}
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                {/* Tabla de los 6 Métodos de Pago */}
+                <section className="lg:col-span-7 rounded-md border border-border-subtle bg-surface overflow-hidden">
+                  <header className="px-5 py-4 border-b border-border-subtle">
+                    <h2 className="font-headline text-headline-md text-on-surface">
+                      Desglose por Método de Pago
+                    </h2>
+                  </header>
+                  <div className="overflow-x-auto">
+                    <table className="w-full border-collapse text-left">
+                      <thead>
+                        <tr className="border-b border-border-subtle bg-surface">
+                          <th scope="col" className="px-4 py-3 text-label-sm uppercase tracking-wider text-on-surface-muted">Método</th>
+                          <th scope="col" className="px-4 py-3 text-right text-label-sm uppercase tracking-wider text-on-surface-muted">Ops.</th>
+                          <th scope="col" className="px-4 py-3 text-right text-label-sm uppercase tracking-wider text-on-surface-muted">Total en Bs</th>
+                          <th scope="col" className="px-4 py-3 text-right text-label-sm uppercase tracking-wider text-on-surface-muted">Equiv. Divisas</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-border-subtle">
+                        {rows.map((r) => (
+                          <tr key={r.id} className="hover:bg-surface-elevated transition-colors duration-state-change">
+                            <td className="px-4 py-3 text-body-md text-on-surface font-medium">{r.method}</td>
+                            <td className="px-4 py-3 text-right font-mono text-body-sm text-on-surface-muted tabular-nums">{r.txCount}</td>
+                            <td className="px-4 py-3 text-right text-body-md text-on-surface tabular-nums">{formatBs(r.amountBs)}</td>
+                            <td className="px-4 py-3 text-right font-mono text-body-md text-primary font-semibold tabular-nums">{formatUsd(r.amountUsd)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+
+                {/* Bloque de Conteo Físico / Declaración de Caja */}
+                <section className="lg:col-span-5 rounded-md border border-border-subtle bg-surface p-5 flex flex-col gap-4">
+                  <div>
+                    <h2 className="font-headline text-headline-md text-on-surface">Conteo Físico / Declaración</h2>
+                    <p className="text-body-sm text-on-surface-muted">
+                      Confirma el monto real entregado por cada método al finalizar el turno.
+                    </p>
+                  </div>
+
+                  <div className="flex flex-col gap-2.5">
+                    {rows.map((r) => (
+                      <div key={r.id} className="flex items-center justify-between gap-3 rounded border border-border-subtle bg-background px-3 py-2">
+                        <span className="text-body-sm text-on-surface">{r.method}</span>
+                        <div className="flex items-center gap-2">
+                          <span className="text-label-sm text-on-surface-muted font-mono">$</span>
+                          <input
+                            type="number"
+                            step="0.01"
+                            value={r.declaredUsd}
+                            onChange={(e) => updateDeclared(r.id, e.target.value)}
+                            className="w-24 rounded border border-border-subtle bg-surface px-2.5 py-1 text-right font-mono text-body-sm text-on-surface tabular-nums focus:border-primary focus:outline-none"
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="rounded border border-border-subtle bg-background px-4 py-3 flex items-center justify-between tabular-nums">
+                    <span className="text-body-sm text-on-surface-muted">Diferencia de Cuadre</span>
+                    <span className={`font-mono text-title-md font-semibold ${Math.abs(diffUsd) < 0.01 ? 'text-success' : 'text-danger'}`}>
+                      {Math.abs(diffUsd) < 0.01 ? 'Cuadrado ($ 0.00)' : formatUsd(diffUsd)}
+                    </span>
+                  </div>
+
+                  <label className="flex flex-col gap-1.5">
+                    <span className="text-label-sm uppercase tracking-wider text-on-surface-muted">Observaciones del Turno</span>
+                    <textarea
+                      rows="2"
+                      value={notes}
+                      onChange={(e) => setNotes(e.target.value)}
+                      className="w-full rounded border border-border-subtle bg-background px-3 py-2 text-body-sm text-on-surface focus:border-primary focus:outline-none"
+                    />
+                  </label>
+
+                  {exportStatus && (
+                    <div className="rounded border border-primary bg-primary-tint px-3 py-2 text-body-sm text-primary">
+                      {exportStatus}
+                    </div>
+                  )}
+
+                  <div className="flex flex-col gap-2.5 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => setExportStatus('Turno cerrado. Reporte de Cierre (PDF / Excel) generado.')}
+                      className="inline-flex w-full items-center justify-center rounded bg-primary px-4 py-3 text-label-lg text-on-primary transition-colors duration-state-change hover:bg-primary-hover"
+                    >
+                      Cerrar Turno y Exportar Reporte de Cierre (PDF / Excel)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setExportStatus('Comprobante de cierre de caja listo para impresión.')}
+                      className="inline-flex w-full items-center justify-center rounded border border-border-subtle bg-background px-4 py-2.5 text-label-lg text-on-surface hover:bg-surface-elevated transition-colors duration-state-change"
+                    >
+                      Descargar Comprobante del Cierre
+                    </button>
+                  </div>
+                </section>
+              </div>
+            </main>
+          </div>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<CierreCajaScreen />);
+  </script>
+
+
+</body></html>

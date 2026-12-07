@@ -1,0 +1,316 @@
+// Prisma v6 Schema - Grupo Chiks 2026, C.A. (Chiks POS)
+// Configured for local SQLite and structured for seamless migration to PostgreSQL.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  CASHIER
+}
+
+enum PriceCurrency {
+  BS_BCV
+  USD
+}
+
+enum SaleStatus {
+  COMPLETED
+  VOIDED
+}
+
+enum PaymentMethod {
+  EFECTIVO
+  BINANCE
+  PAGO_MOVIL
+  PUNTO_DE_VENTA
+  CREDITO
+  BIOPAGO
+}
+
+enum PaymentCurrency {
+  USD
+  BS
+}
+
+enum InventoryLogType {
+  INITIAL_STOCK
+  EXCEL_IMPORT
+  SALE
+  SALE_VOID
+  MANUAL_ADJUSTMENT
+}
+
+enum AuditSeverity {
+  INFO
+  WARNING
+  CRITICAL
+}
+
+model AppConfig {
+  id                    String    @id @default(cuid())
+  key                   String    @unique @default("DEFAULT")
+
+  // Datos fiscales y comerciales para Nota de Entrega PDF
+  companyName           String    @default("Grupo Chiks 2026, C.A.")
+  rif                   String?
+  address               String    @default("Edificio Normand Piso 1 local 109")
+  phone                 String    @default("+58 4223334226")
+  instagram             String?
+
+  // Tasas de cambio
+  bcvRate               Decimal   @default(0)
+  bcvRateUpdatedAt      DateTime?
+  parallelRate          Decimal   @default(0)
+  parallelRateUpdatedAt DateTime?
+
+  // Venta al Mayor (desactivada por defecto; activable y configurable desde Admin)
+  wholesaleEnabled      Boolean   @default(false)
+  wholesaleMinUnits     Int       @default(0)
+  wholesaleMinAmountUsd Decimal   @default(0)
+  wholesaleRequireBoth  Boolean   @default(false)
+
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+}
+
+model User {
+  id                  String         @id @default(cuid())
+  username            String         @unique
+  fullName            String
+  passwordHash        String
+  role                UserRole       @default(CASHIER)
+  isActive            Boolean        @default(true)
+  failedLoginAttempts Int            @default(0)
+  lockedUntil         DateTime?
+  lastLoginAt         DateTime?
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+
+  sales               Sale[]
+  inventoryLogs       InventoryLog[]
+  cashClosings        CashClosing[]
+  auditLogs           AuditLog[]
+
+  @@index([role])
+  @@index([isActive])
+}
+
+model Product {
+  id                String         @id @default(cuid())
+  sku               String         @unique
+  barcode           String?        @unique
+  name              String
+  brand             String?
+  description       String?
+  category          String?
+  promoTag          String?
+  isCombo           Boolean        @default(false)
+  isActive          Boolean        @default(true)
+
+  stock             Int            @default(0)
+  minStock          Int            @default(0)
+
+  // Costo real pagado en divisa (USD). En importación Excel se reemplaza por el del nuevo lote.
+  realCostUsd       Decimal        @default(0)
+
+  // Precio manual fijado por el admin (sin cálculo automático; prioridad de guardado BS_BCV)
+  priceCurrency     PriceCurrency  @default(BS_BCV)
+  manualPriceBs     Decimal?
+  manualPriceUsd    Decimal?
+
+  // Precios al mayor opcionales (activos solo si wholesaleEnabled = true en AppConfig)
+  wholesalePriceBs  Decimal?
+  wholesalePriceUsd Decimal?
+
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+
+  comboItems        ComboItem[]    @relation("ComboParent")
+  includedInCombos  ComboItem[]    @relation("ComboComponent")
+  saleItems         SaleItem[]
+  inventoryLogs     InventoryLog[]
+
+  @@index([name])
+  @@index([category])
+  @@index([isActive])
+}
+
+model ComboItem {
+  id                 String   @id @default(cuid())
+  comboProductId     String
+  componentProductId String
+  quantity           Int
+
+  comboProduct       Product  @relation("ComboParent", fields: [comboProductId], references: [id], onDelete: Cascade)
+  componentProduct   Product  @relation("ComboComponent", fields: [componentProductId], references: [id], onDelete: Restrict)
+
+  @@unique([comboProductId, componentProductId])
+  @@index([componentProductId])
+}
+
+model Sale {
+  id                 String       @id @default(cuid())
+  invoiceNumber      String       @unique
+  userId             String
+  customerName       String?
+  customerDoc        String?
+  customerPhone      String?
+  isWholesale        Boolean      @default(false)
+  status             SaleStatus   @default(COMPLETED)
+
+  // Tasas congeladas en el momento exacto de la venta
+  bcvRateAtSale      Decimal
+  parallelRateAtSale Decimal
+
+  // Totales exactos a 2 decimales
+  subtotalUsd        Decimal
+  discountUsd        Decimal      @default(0)
+  totalUsd           Decimal
+  totalBs            Decimal
+  totalCostRealUsd   Decimal
+  totalCostBcvUsd    Decimal
+  netProfitUsd       Decimal
+
+  notes              String?
+  cashClosingId      String?
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+
+  user               User         @relation(fields: [userId], references: [id], onDelete: Restrict)
+  cashClosing        CashClosing? @relation(fields: [cashClosingId], references: [id], onDelete: SetNull)
+  items              SaleItem[]
+  payments           Payment[]
+
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+  @@index([cashClosingId])
+}
+
+model SaleItem {
+  id              String   @id @default(cuid())
+  saleId          String
+  productId       String
+  productName     String
+  sku             String
+  quantity        Int
+
+  unitPriceUsd    Decimal
+  unitPriceBs     Decimal
+  unitRealCostUsd Decimal
+  unitBcvCostUsd  Decimal
+  lineTotalUsd    Decimal
+  lineTotalBs     Decimal
+
+  createdAt       DateTime @default(now())
+
+  sale            Sale     @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  product         Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+
+  @@index([saleId])
+  @@index([productId])
+}
+
+model Payment {
+  id                    String          @id @default(cuid())
+  saleId                String
+  method                PaymentMethod
+  currency              PaymentCurrency
+  amountOriginal        Decimal
+  amountUsd             Decimal
+  amountBs              Decimal
+  exchangeRateAtPayment Decimal
+  reference             String?
+  createdAt             DateTime        @default(now())
+
+  sale                  Sale            @relation(fields: [saleId], references: [id], onDelete: Cascade)
+
+  @@index([saleId])
+  @@index([method])
+  @@index([createdAt])
+}
+
+model InventoryLog {
+  id              String           @id @default(cuid())
+  productId       String
+  userId          String?
+  type            InventoryLogType
+  quantityDelta   Int
+  previousStock   Int
+  newStock        Int
+  previousCostUsd Decimal?
+  newCostUsd      Decimal?
+  referenceId     String?
+  reason          String?
+  createdAt       DateTime         @default(now())
+
+  product         Product          @relation(fields: [productId], references: [id], onDelete: Cascade)
+  user            User?            @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([productId])
+  @@index([userId])
+  @@index([type])
+  @@index([createdAt])
+}
+
+model CashClosing {
+  id                    String   @id @default(cuid())
+  userId                String
+  openedAt              DateTime
+  closedAt              DateTime @default(now())
+
+  bcvRateAtClosing      Decimal
+  parallelRateAtClosing Decimal
+  salesCount            Int
+
+  totalSalesUsd         Decimal
+  totalSalesBs          Decimal
+
+  totalEfectivoUsd      Decimal  @default(0)
+  totalEfectivoBs       Decimal  @default(0)
+  totalBinanceUsd       Decimal  @default(0)
+  totalPagoMovilBs      Decimal  @default(0)
+  totalPuntoVentaBs     Decimal  @default(0)
+  totalCreditoUsd       Decimal  @default(0)
+  totalBiopagoBs        Decimal  @default(0)
+
+  declaredCashUsd       Decimal  @default(0)
+  declaredCashBs        Decimal  @default(0)
+  differenceUsd         Decimal  @default(0)
+  differenceBs          Decimal  @default(0)
+
+  notes                 String?
+  createdAt             DateTime @default(now())
+
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  sales                 Sale[]
+
+  @@index([userId])
+  @@index([closedAt])
+}
+
+model AuditLog {
+  id        String        @id @default(cuid())
+  userId    String?
+  username  String?
+  action    String
+  entity    String?
+  entityId  String?
+  details   String?
+  severity  AuditSeverity @default(INFO)
+  createdAt DateTime      @default(now())
+
+  user      User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([action])
+  @@index([severity])
+  @@index([createdAt])
+}
